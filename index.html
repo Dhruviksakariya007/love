@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Will You Be My Valentine? 💝</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Georgia', serif;
+            background: linear-gradient(135deg, #ffeef8 0%, #ffe0f0 50%, #ffd4eb 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Floating hearts background */
+        .heart-bg {
+            position: absolute;
+            font-size: 20px;
+            animation: float 15s infinite;
+            opacity: 0.15;
+            pointer-events: none;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(100vh) rotate(0deg); }
+            50% { transform: translateY(-100vh) rotate(180deg); }
+        }
+
+        /* Falling rose petals */
+        .rose-petal {
+            position: fixed;
+            top: -50px;
+            font-size: 25px;
+            opacity: 0.8;
+            animation: fall linear infinite;
+            pointer-events: none;
+            z-index: 5;
+        }
+
+        @keyframes fall {
+            0% {
+                top: -50px;
+                transform: translateX(0) rotateZ(0deg);
+            }
+            100% {
+                top: 100vh;
+                transform: translateX(100px) rotateZ(360deg);
+            }
+        }
+
+        .container {
+            text-align: center;
+            padding: 40px;
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 30px;
+            box-shadow: 0 20px 60px rgba(255, 105, 180, 0.3);
+            max-width: 650px;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            z-index: 10;
+        }
+
+        /* Custom scrollbar */
+        .container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .container::-webkit-scrollbar-track {
+            background: #ffe4e1;
+            border-radius: 10px;
+        }
+
+        .container::-webkit-scrollbar-thumb {
+            background: #ff69b4;
+            border-radius: 10px;
+        }
+
+        .question-screen, .success-screen {
+            display: none;
+        }
+
+        .question-screen.active, .success-screen.active {
+            display: block;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: scale(0.9); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        h1 {
+            color: #ff1493;
+            font-size: 2.5em;
+            margin-bottom: 20px;
+            text-shadow: 2px 2px 4px rgba(255, 105, 180, 0.3);
+        }
+
+        .emoji {
+            font-size: 100px;
+            margin: 20px 0;
+            animation: heartbeat 1.5s infinite;
+        }
+
+        @keyframes heartbeat {
+            0%, 100% { transform: scale(1); }
+            25% { transform: scale(1.1); }
+            50% { transform: scale(1); }
+        }
+
+        .message {
+            font-size: 1.3em;
+            color: #d63384;
+            margin: 20px 0;
+            line-height: 1.6;
+        }
+
+        .buttons {
+            margin-top: 40px;
+            display: flex;
+            gap: 30px;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            min-height: 150px;
+            padding: 20px;
+        }
+
+        button {
+            padding: 15px 40px;
+            font-size: 1.2em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        #yesBtn {
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff1493 100%);
+            color: white;
+            animation: pulse 2s infinite;
+            position: relative;
+            z-index: 2;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        #yesBtn:hover {
+            transform: scale(1.1);
+            box-shadow: 0 8px 25px rgba(255, 20, 147, 0.4);
+        }
+
+        #noBtn {
+            background: linear-gradient(135deg, #ffc0cb 0%, #ffb6c1 100%);
+            color: #666;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        #noBtn:hover {
+            transform: scale(0.95);
+        }
+
+        .encouragement {
+            color: #ff69b4;
+            font-size: 1.1em;
+            margin-top: 20px;
+            font-style: italic;
+            min-height: 30px;
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        /* Photo Gallery Styles */
+        .photo-gallery {
+            margin: 30px 0;
+            position: relative;
+            width: 100%;
+            max-width: 450px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        .gallery-container {
+            position: relative;
+            width: 100%;
+            height: 350px;
+            overflow: hidden;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(255, 105, 180, 0.3);
+        }
+
+        .gallery-slide {
+            display: none;
+            width: 100%;
+            height: 100%;
+        }
+
+        .gallery-slide.active {
+            display: block;
+            animation: slideIn 0.5s ease-in;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(50px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .gallery-slide img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            border-radius: 20px;
+        }
+
+        .gallery-nav {
+            position: absolute;
+            top: 50%;
+            width: 100%;
+            display: flex;
+            justify-content: space-between;
+            transform: translateY(-50%);
+            padding: 0 10px;
+            z-index: 10;
+        }
+
+        .gallery-btn {
+            background: rgba(255, 255, 255, 0.8);
+            border: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            cursor: pointer;
+            font-size: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.2);
+        }
+
+        .gallery-btn:hover {
+            background: rgba(255, 255, 255, 1);
+            transform: scale(1.1);
+        }
+
+        .gallery-dots {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ffb6c1;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: #ff1493;
+            transform: scale(1.3);
+        }
+
+        /* Love Letter Styles */
+        .love-letter {
+            background: linear-gradient(135deg, #fff5f7 0%, #ffe4e8 100%);
+            border: 3px solid #ffb6c1;
+            border-radius: 20px;
+            padding: 30px;
+            margin: 30px 0;
+            box-shadow: 0 5px 20px rgba(255, 105, 180, 0.2);
+            text-align: left;
+            line-height: 1.8;
+            color: #333;
+        }
+
+        .love-letter h2 {
+            color: #ff1493;
+            text-align: center;
+            margin-bottom: 20px;
+            font-size: 1.8em;
+        }
+
+        .love-letter p {
+            margin-bottom: 15px;
+            font-size: 1.05em;
+        }
+
+        .love-letter .signature {
+            text-align: right;
+            font-style: italic;
+            color: #ff1493;
+            margin-top: 25px;
+            font-size: 1.2em;
+        }
+
+        .final-message {
+            font-size: 1.4em;
+            color: #ff1493;
+            line-height: 1.8;
+            margin: 30px 0;
+            padding: 20px;
+            background: linear-gradient(135deg, #fff0f5 0%, #ffe4e1 100%);
+            border-radius: 15px;
+            border: 2px solid #ffb6c1;
+        }
+
+        .hearts-explosion {
+            position: fixed;
+            font-size: 30px;
+            animation: explode 3s ease-out forwards;
+            pointer-events: none;
+            z-index: 1000;
+        }
+
+        @keyframes explode {
+            0% {
+                transform: translate(0, 0) scale(0);
+                opacity: 1;
+            }
+            100% {
+                transform: translate(var(--tx), var(--ty)) scale(1);
+                opacity: 0;
+            }
+        }
+
+        /* Music Control Button */
+        .music-control {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #ff6b9d 0%, #ff1493 100%);
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 5px 15px rgba(255, 20, 147, 0.4);
+            z-index: 1000;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .music-control:hover {
+            transform: scale(1.1);
+        }
+
+        .music-control.muted {
+            background: linear-gradient(135deg, #ccc 0%, #999 100%);
+        }
+    </style>
+</head>
+<body>
+    <!-- Background floating hearts -->
+    <div class="heart-bg" style="left: 10%; animation-delay: 0s;">💕</div>
+    <div class="heart-bg" style="left: 30%; animation-delay: 3s;">💖</div>
+    <div class="heart-bg" style="left: 50%; animation-delay: 6s;">💗</div>
+    <div class="heart-bg" style="left: 70%; animation-delay: 9s;">💝</div>
+    <div class="heart-bg" style="left: 90%; animation-delay: 12s;">💘</div>
+
+    <!-- Falling rose petals container -->
+    <div id="petals-container"></div>
+
+    <!-- Music Control Button -->
+    <button class="music-control" id="musicToggle" title="Toggle Music">🎵</button>
+
+    <div class="container">
+        <!-- Question Screen -->
+        <div class="question-screen active">
+            <h1>Happy Valentine's Day! 💝</h1>
+            <div class="emoji">🌹</div>
+            <div class="message">
+                Will you be my Valentine?
+            </div>
+            <div class="buttons">
+                <button id="yesBtn">YES! 💕</button>
+                <button id="noBtn">No</button>
+            </div>
+            <div class="encouragement" id="encouragement"></div>
+        </div>
+
+        <!-- Success Screen -->
+        <div class="success-screen">
+            <h1>Yay! You said YES! 🎉</h1>
+            <div class="emoji">💖✨💕</div>
+            
+            <!-- Photo Gallery -->
+            <div class="photo-gallery">
+                <div class="gallery-container">
+                    <div class="gallery-slide active">
+                        <img src="./1.JPG" height="100%" alt="Our Memory 1">
+                    </div>
+                    <div class="gallery-slide">
+                        <img src="./2.jpeg" alt="Our Memory 2">
+                    </div>
+                    <div class="gallery-slide">
+                        <img src="./3.jpeg" alt="Our Memory 3">
+                    </div>
+                    <div class="gallery-slide">
+                        <img src="./4.jpeg" alt="Our Memory 4">
+                    </div>
+                    <div class="gallery-slide">
+                        <img src="./5.jpeg" alt="Our Memory 5">
+                    </div>
+                    
+                    <div class="gallery-nav">
+                        <button class="gallery-btn" id="prevBtn">‹</button>
+                        <button class="gallery-btn" id="nextBtn">›</button>
+                    </div>
+                </div>
+                <div class="gallery-dots">
+                    <span class="dot active" data-index="0"></span>
+                    <span class="dot" data-index="1"></span>
+                    <span class="dot" data-index="2"></span>
+                    <span class="dot" data-index="3"></span>
+                    <span class="dot" data-index="4"></span>
+                </div>
+            </div>
+
+            <!-- Love Letter -->
+            <div class="love-letter">
+                <h2>From The Day I Saw Your Eyes 💫</h2>
+                <p>Do you remember that first day in the classroom? You walked in wearing a mask, and even though I couldn't see your whole face, your eyes... your beautiful, captivating eyes told me everything I needed to know. 👀✨</p>
+                
+                <p>From that moment, I found every excuse just to be near you. I stood throughout our bus rides, all the way to college and back, just hoping to catch a glimpse of you, to maybe exchange a smile, to share even a moment together. Looking back, I realize I was already falling for you. 💕</p>
+                
+                <p>Then we started talking - all because of studies! You needed help, and I became the "clever" one who got to teach you. But the truth is, you taught me so much more. You taught me what it means to care about someone's success as much as my own. You taught me patience, kindness, and the joy of sharing knowledge with someone special. My "cleverness" became meaningful because I got to share it with you. ☺️📚</p>
+                
+                <p>Our college time together has been magical! All those travels we went on, exploring new places and making memories. All those movies we watched together, laughing and sharing popcorn. Every single moment of fun we had was made perfect because you were there with me. 🎬🌍</p>
+                
+                <p>You've become my favorite person, my study partner, my travel buddy, my movie companion, and so much more. Every day with you feels like a beautiful adventure, and I want many more of those adventures with you. ❤️</p>
+                
+                <p>So today, on Valentine's Day, I'm asking you to be my Valentine - not just for today, but for all the days to come. Because life is simply better with you in it. 🌹</p>
+                
+                <p class="signature">Forever yours,<br>Your Clever Boy Who's Crazy About You 💝</p>
+            </div>
+
+            <div class="final-message">
+                Thank you for saying YES! 🎉<br>
+                You've made me the happiest person alive! 💖<br>
+                <br>
+                <strong>Happy Valentine's Day, my love! 💝</strong>
+            </div>
+        </div>
+    </div>
+
+    <!-- Background Music (Hidden Audio Element) -->
+    <audio id="bgMusic" loop>
+        <source src="https://www.bensound.com/bensound-music/bensound-romantic.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        const yesBtn = document.getElementById('yesBtn');
+        const noBtn = document.getElementById('noBtn');
+        const encouragement = document.getElementById('encouragement');
+        const questionScreen = document.querySelector('.question-screen');
+        const successScreen = document.querySelector('.success-screen');
+        const bgMusic = document.getElementById('bgMusic');
+        const musicToggle = document.getElementById('musicToggle');
+        
+        let noClickCount = 0;
+        let musicPlaying = false;
+
+        const encouragementMessages = [
+            "Come on... you know you want to say yes! 💕",
+            "The 'No' button is running away from you! 😄",
+            "Just click YES already! It's meant to be! 💖",
+            "You can't escape love! Click YES! 💘",
+            "The universe wants you to say YES! ✨",
+            "Why fight it? YES is the answer! 💗",
+            "I promise to make you smile every day! Click YES! 😊",
+            "You're making the 'No' button tired from running! 😅",
+            "Remember all our beautiful moments? Click YES! 🌹",
+            "Your beautiful eyes are telling you to click YES! 👀💕"
+        ];
+
+        // Create falling rose petals
+        function createRosePetals() {
+            const petalsContainer = document.getElementById('petals-container');
+            const petals = ['🌸', '🌺', '🌹', '💮', '🏵️'];
+            
+            setInterval(() => {
+                const petal = document.createElement('div');
+                petal.className = 'rose-petal';
+                petal.textContent = petals[Math.floor(Math.random() * petals.length)];
+                petal.style.left = Math.random() * 100 + 'vw';
+                petal.style.animationDuration = (Math.random() * 3 + 5) + 's';
+                petal.style.opacity = Math.random() * 0.5 + 0.3;
+                
+                petalsContainer.appendChild(petal);
+                
+                setTimeout(() => petal.remove(), 8000);
+            }, 300);
+        }
+
+        // Start rose petals animation
+        createRosePetals();
+
+        // Music Control
+        musicToggle.addEventListener('click', () => {
+            if (musicPlaying) {
+                bgMusic.pause();
+                musicToggle.textContent = '🔇';
+                musicToggle.classList.add('muted');
+                musicPlaying = false;
+            } else {
+                bgMusic.play();
+                musicToggle.textContent = '🎵';
+                musicToggle.classList.remove('muted');
+                musicPlaying = true;
+            }
+        });
+
+        // Auto-play music on first interaction
+        document.addEventListener('click', function playMusic() {
+            if (!musicPlaying) {
+                bgMusic.play().catch(() => {});
+                musicPlaying = true;
+            }
+        }, { once: true });
+
+        // Photo Gallery
+        let currentSlide = 0;
+        const slides = document.querySelectorAll('.gallery-slide');
+        const dots = document.querySelectorAll('.dot');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+
+        function showSlide(index) {
+            slides.forEach(slide => slide.classList.remove('active'));
+            dots.forEach(dot => dot.classList.remove('active'));
+            
+            currentSlide = (index + slides.length) % slides.length;
+            slides[currentSlide].classList.add('active');
+            dots[currentSlide].classList.add('active');
+        }
+
+        prevBtn.addEventListener('click', () => showSlide(currentSlide - 1));
+        nextBtn.addEventListener('click', () => showSlide(currentSlide + 1));
+
+        dots.forEach((dot, index) => {
+            dot.addEventListener('click', () => showSlide(index));
+        });
+
+        // Auto-advance gallery
+        setInterval(() => {
+            if (successScreen.classList.contains('active')) {
+                showSlide(currentSlide + 1);
+            }
+        }, 4000);
+
+        // Make No button run away on hover
+        noBtn.addEventListener('mouseenter', () => {
+            makeNoButtonFloat();
+            moveNoButton();
+            showEncouragement();
+        });
+
+        // Also move on click attempt
+        noBtn.addEventListener('click', (e) => {
+            e.preventDefault();
+            makeNoButtonFloat();
+            moveNoButton();
+            showEncouragement();
+            noClickCount++;
+        });
+
+        // Touch support for mobile
+        noBtn.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            makeNoButtonFloat();
+            moveNoButton();
+            showEncouragement();
+            noClickCount++;
+        });
+
+        function makeNoButtonFloat() {
+            if (noBtn.style.position !== 'absolute') {
+                noBtn.style.position = 'absolute';
+            }
+        }
+
+        function moveNoButton() {
+            const container = document.querySelector('.buttons');
+            const containerRect = container.getBoundingClientRect();
+            
+            const maxX = containerRect.width - 120;
+            const maxY = containerRect.height - 60;
+            
+            const newLeft = Math.random() * maxX;
+            const newTop = Math.random() * maxY;
+            
+            noBtn.style.left = newLeft + 'px';
+            noBtn.style.top = newTop + 'px';
+
+            if (noClickCount >= 3) {
+                yesBtn.style.transform = 'scale(1.2)';
+            }
+            if (noClickCount >= 5) {
+                yesBtn.style.transform = 'scale(1.4)';
+            }
+        }
+
+        function showEncouragement() {
+            const randomMessage = encouragementMessages[Math.floor(Math.random() * encouragementMessages.length)];
+            encouragement.textContent = randomMessage;
+        }
+
+        // Yes button click
+        yesBtn.addEventListener('click', () => {
+            createHeartsExplosion();
+            setTimeout(() => {
+                questionScreen.classList.remove('active');
+                successScreen.classList.add('active');
+            }, 500);
+        });
+
+        function createHeartsExplosion() {
+            const hearts = ['💕', '💖', '💗', '💝', '💘', '❤️', '💓', '💞'];
+            for (let i = 0; i < 30; i++) {
+                setTimeout(() => {
+                    const heart = document.createElement('div');
+                    heart.className = 'hearts-explosion';
+                    heart.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+                    heart.style.left = '50%';
+                    heart.style.top = '50%';
+                    
+                    const tx = (Math.random() - 0.5) * 1000;
+                    const ty = (Math.random() - 0.5) * 1000;
+                    heart.style.setProperty('--tx', tx + 'px');
+                    heart.style.setProperty('--ty', ty + 'px');
+                    
+                    document.body.appendChild(heart);
+                    
+                    setTimeout(() => heart.remove(), 3000);
+                }, i * 50);
+            }
+        }
+    </script>
+</body>
+</html>
